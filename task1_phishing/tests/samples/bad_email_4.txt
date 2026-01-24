@@ -1,0 +1,7 @@
+From: CEO <ceo@company-updates.xyz>
+Subject: IMMEDIATE ACTION REQUIRED: Wire Transfer
+
+I need you to process this invoice immediately.
+Vendor is waiting.
+
+Download invoice: http://192.168.1.100/invoice.pdf

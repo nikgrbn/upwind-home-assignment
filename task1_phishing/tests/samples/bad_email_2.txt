@@ -1,0 +1,7 @@
+From: PayPal Support <support@paypa1.com>
+Subject: Verify your identity
+
+Dear Customer,
+
+We noticed unusual activity.
+Please log in at: http://www.paypa1.com/verify

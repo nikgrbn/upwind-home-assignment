@@ -1,0 +1,9 @@
+From: service@paypal.com
+Subject: Receipt for your payment to Spotify
+
+Hello,
+
+You sent a payment of $9.99 USD to Spotify Finance Ltd.
+Transaction ID: 8X229402L
+
+If you have issues, visit the Help Center at https://www.paypal.com/help

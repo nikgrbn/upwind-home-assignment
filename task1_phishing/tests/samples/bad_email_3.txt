@@ -1,0 +1,6 @@
+From: IT Support <support@microsoft.com>
+Reply-To: hacker-group@protonmail.com
+Subject: Password Expiry Notification
+
+Your password expires in 24 hours.
+Reply to this email with your current password to keep it active.
