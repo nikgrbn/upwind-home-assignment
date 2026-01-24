@@ -1,0 +1,27 @@
+<!-- This file defines the Sidebar. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upwind Security Assignment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <nav class="sidebar">
+        <h2>Security Suite</h2>
+        <ul>
+            <li><a href="{{ url_for('home') }}">🏠 Dashboard</a></li>
+            <li><a href="{{ url_for('phishing') }}" class="active">🎣 Phishing Detector</a></li>
+            </ul>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+</body>
+</html>

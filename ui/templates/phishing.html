@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tool-header">
+    <h1>Email Phishing Scanner</h1>
+    <p>Analyze email content for suspicious patterns, urgent language, and malicious links.</p>
+</div>
+
+<div class="tool-panel">
+    <form method="POST">
+        <textarea name="email_text" rows="10" placeholder="Paste email content here...">{{ email_text }}</textarea>
+        <button type="submit" class="btn-primary">Scan Email</button>
+    </form>
+</div>
+
+{% if result %}
+<div class="result-panel {{ 'danger' if result.is_phishing else 'safe' }}">
+    <h3>Scan Results</h3>
+    
+    <div class="verdict">
+        <strong>Verdict:</strong> 
+        {% if result.is_phishing %}
+            <span style="color: #d9534f;">⚠️ LIKELY PHISHING</span>
+        {% else %}
+            <span style="color: #5cb85c;">✅ LIKELY SAFE</span>
+        {% endif %}
+    </div>
+
+    <div class="score">
+        <strong>Risk Score:</strong> {{ result.score }} / 100
+    </div>
+
+    <div class="indicators">
+        <h4>Detected Indicators:</h4>
+        {% if result.indicators %}
+            <ul>
+                {% for indicator in result.indicators %}
+                    <li>{{ indicator }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No suspicious indicators found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
