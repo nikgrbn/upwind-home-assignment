@@ -1,55 +1,65 @@
 import argparse
-import sys
-import os
 import json
+import os
+import sys
+from typing import Any, Dict
+
 from phishing_detector import PhishingDetector
 
-def main():
-    # 1. Professional Argument Parsing
-    parser = argparse.ArgumentParser(description="Scan an email file for phishing indicators.")
-    parser.add_argument("file_path", help="Path to the .txt file containing the email")
-    parser.add_argument("--json", action="store_true", help="Output results as JSON")
-    args = parser.parse_args()
 
-    # 2. Robust File Handling
-    if not os.path.exists(args.file_path):
-        print(f"Error: The file '{args.file_path}' does not exist.")
-        sys.exit(1)
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser()
+    p.add_argument("file_path", help="Path to a text file containing the email content")
+    p.add_argument("--format", choices=("text", "json"), default="text",
+                   help="Output format (default: text)")
+    return p.parse_args()
+
+
+def read_file(path: str) -> str:
+    if not os.path.isfile(path):
+        raise FileNotFoundError(path)
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def print_text_report(result: Dict[str, Any]) -> None:
+    verdict = "LIKELY PHISHING" if result.get("is_phishing") else "NO PHISHING INDICATORS"
+    score = result.get("score", 0)
+    indicators = result.get("indicators") or []
+
+    print("PHISHING SCAN REPORT")
+    print(f"Verdict: {verdict}")
+    print(f"Risk score: {score}")
+
+    if indicators:
+        print("Indicators:")
+        for ind in indicators:
+            print(f" - {ind}")
+    else:
+        print("Indicators: none")
+
+
+def main() -> int:
+    args = parse_args()
 
     try:
-        with open(args.file_path, "r", encoding="utf-8") as f:
-            content = f.read()
-    except Exception as e:
-        print(f"Error reading file: {e}")
-        sys.exit(1)
+        content = read_file(args.file_path)
+    except FileNotFoundError:
+        print(f"error: file not found: {args.file_path}", file=sys.stderr)
+        return 2
+    except OSError as e:
+        print(f"error: cannot read file: {e}", file=sys.stderr)
+        return 2
 
-    # 3. Execution
-    detector = PhishingDetector(content)
-    result = detector.analyze()
+    result = PhishingDetector(content).analyze()
 
-    # 4. Flexible Output (Human vs Machine)
-    if args.json:
-        print(json.dumps(result, indent=2))
+    if args.format == "json":
+        print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print_human_report(result)
+        print_text_report(result)
 
-def print_human_report(result):
-    """Helper to make the CLI output look nice."""
-    print("\n" + "="*40)
-    print(" 🕵️‍♂️  PHISHING SCAN REPORT")
-    print("="*40)
-    
-    verdict = "PHISHING DETECTED ⚠️" if result["is_phishing"] else "SAFE ✅"
-    print(f"Verdict:    {verdict}")
-    print(f"Risk Score: {result['score']}")
-    
-    if result["indicators"]:
-        print("\n🚩 Triggers:")
-        for ind in result["indicators"]:
-            print(f"  • {ind}")
-    else:
-        print("\nNo suspicious indicators found.")
-    print("="*40 + "\n")
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
