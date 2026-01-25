@@ -1,6 +1,6 @@
 import logging
 from typing import Dict, List, Any
-import task2_sandbox.config as config
+import config as config
 
 logger = logging.getLogger(__name__)
 
