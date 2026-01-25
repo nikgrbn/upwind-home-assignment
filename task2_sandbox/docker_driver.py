@@ -78,7 +78,7 @@ class DockerSandbox:
 
         tar_stream = io.BytesIO()
         with tarfile.open(fileobj=tar_stream, mode='w') as tar:
-            tar_info = tarfile.TarInfo(name=f"sandbox/{filename}") # Fix Issue #4
+            tar_info = tarfile.TarInfo(name=f"sandbox/{filename}")
             tar_info.size = len(content)
             tar_info.mtime = time.time()
             tar.addfile(tar_info, io.BytesIO(content))
