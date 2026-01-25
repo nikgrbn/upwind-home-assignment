@@ -4,10 +4,8 @@ import sys
 import logging
 from typing import Dict, Any
 
-# Import your Service
 from sandbox_service import SandboxService
 
-# Configure logger to only show errors so we don't clutter stdout
 logging.basicConfig(level=logging.ERROR)
 
 def parse_args() -> argparse.Namespace:
@@ -27,8 +25,7 @@ def read_file_bytes(path: str) -> bytes:
 
 def print_text_report(result: Dict[str, Any]) -> None:
     """
-    Identical logic to your Phishing print_text_report, 
-    adapted for Sandbox fields.
+    Same logic as in phishing print_text_report, adapted for Sandbox fields.
     """
     verdict = result.get("verdict", "UNKNOWN")
     score = result.get("score", 0)
@@ -49,7 +46,7 @@ def print_text_report(result: Dict[str, Any]) -> None:
     else:
         print(" Indicators: None")
     
-    # Optional: Print details if available
+    # Print details if available
     details = result.get("details", {})
     if details:
         print("----------------------------------------")
@@ -60,19 +57,19 @@ def print_text_report(result: Dict[str, Any]) -> None:
 def main() -> int:
     args = parse_args()
     
-    # 1. Read File
+    # Read File
     content = read_file_bytes(args.file_path)
-    filename = args.file_path.split("/")[-1] # Simple filename extraction
+    filename = args.file_path.split("/")[-1]
 
-    # 2. Initialize Service
+    # Initialize Service
     service = SandboxService()
 
-    # 3. Run Scan (We wait for the result here because it's CLI)
+    # Run Scan (We wait for the result here because it's CLI)
     # Since CLI is synchronous by nature, we get the result immediately
     future = service.scan_file_async(filename, content)
     result = future.result()
 
-    # 4. Output
+    # Output
     if args.format == "json":
         print(json.dumps(result, indent=2))
     else:
