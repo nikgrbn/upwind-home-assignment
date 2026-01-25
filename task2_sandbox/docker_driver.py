@@ -16,6 +16,7 @@ class DockerSandbox:
         self.timeout = timeout
         self.container = None
 
+
     def __enter__(self):
         """Create container from image"""
         try:
@@ -35,6 +36,7 @@ class DockerSandbox:
             logger.error(f"Failed to start sandbox: {e}")
             raise
 
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.container:
             try:
@@ -42,6 +44,7 @@ class DockerSandbox:
                 self.container.remove()
             except Exception as e:
                 logger.warning(f"Error cleaning up container: {e}")
+
 
     def execute_file(self, file_content, filename):
         safe_filename = os.path.basename(filename)
@@ -55,13 +58,17 @@ class DockerSandbox:
         exit_code, output = self.container.exec_run(cmd)
         
         # Return logs and filesystem changes
-        changes = self.container.diff() or [] 
+        changes = self.container.diff() or []
+        changes = [c for c in changes if c.get("Path", "").startswith("/sandbox")] # Filter to only /sandbox changes
         return {
-            "logs": output.decode('utf-8', errors='replace'), # Decode with replacement for non-UTF8
+            # Decode with replacement for non-UTF8
+            "logs": output.decode("utf-8", errors="replace") if isinstance(output, (bytes, bytearray)) else str(output),
+
             "fs_changes": changes,
             "exit_code": exit_code,
             "timed_out": exit_code == 124
         }
+
 
     def _copy_to_container(self, content, filename):
         """Build a tar archive in-memory and copy to container."""
