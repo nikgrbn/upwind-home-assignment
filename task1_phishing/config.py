@@ -3,7 +3,7 @@ WEIGHTS = {
     "IP_IN_URL": 25,
     "SUSPICIOUS_TLD": 15,
     "SPOOFED_SENDER": 30,
-    "REPLY_TO_MISMATCH": 20
+    "REPLY_TO_MISMATCH": 40
 }
 
 # Max points allowed per category (to prevent one rule dominating)

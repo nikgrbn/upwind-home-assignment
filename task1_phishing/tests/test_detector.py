@@ -53,5 +53,4 @@ class TestPhishingDetector(unittest.TestCase):
                     )
 
 if __name__ == '__main__':
-    # Verbosity 2 gives you the detailed "test_name ... OK" output you want
-    unittest.main(verbosity=2)
+    unittest.main()
