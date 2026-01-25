@@ -1,4 +1,5 @@
-# takes the raw output from docker_driver and converts it into the "Report" required by the assignment.
+# takes the raw output from docker_driver and converts it into the report
+
 import logging
 from typing import Dict, Any, List
 

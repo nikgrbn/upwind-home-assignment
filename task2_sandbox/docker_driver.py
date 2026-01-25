@@ -1,4 +1,5 @@
-#Low-level Docker interactions (The "Infrastructure")
+# low-level Docker interactions
+
 import docker
 import tarfile
 import io
