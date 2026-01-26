@@ -23,7 +23,7 @@ def init_db() -> None:
     """Creates table and seeds users if they don't exist."""
     path = DB_PATH
 
-    with get_db_connection(path) as conn:
+    with get_db_connection() as conn:
         cur = conn.cursor()
 
         try:
