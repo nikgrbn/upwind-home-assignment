@@ -39,3 +39,17 @@ Upwind
       └─ phishing.html
 
 ```
+task3_sqli/
+  __init__.py            # exports AuthManager + public types
+  config.py              # DB path, seed users, flags
+  database.py            # connect/init/seed
+  models.py              # User, AuthResult dataclasses
+  auth_manager.py        # thin wrapper around chosen backend
+  vulnerable_backend.py  # unsafe string-built SQL
+  secure_backend.py      # parameterized query / prepared statement
+  audit.py               # structured logging helpers (event dicts)
+  tests/
+    test_sqli.py
+
+# TODO
+Refactor task1,2 modules to be SINGLETONS
