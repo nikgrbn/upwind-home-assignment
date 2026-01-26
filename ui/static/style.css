@@ -182,3 +182,23 @@ textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4p
     border-top: 1px solid #495057;
     padding-top: 10px;
 }
+
+/* ... (Keep all your previous CSS) ... */
+
+/* NEW: Style for the Error Message Box */
+.error-alert {
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    word-break: break-all;
+}
+
+/* Ensure the text danger class is available */
+.text-danger {
+    color: #d9534f;
+    font-weight: 700;
+}

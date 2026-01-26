@@ -15,7 +15,7 @@
         </div>
         <div class="form-group">
             <label for="password">Password:</label>
-            <input type="password" name="password" id="password" class="text-input" value="anything">
+            <input type="password" name="password" id="password" class="text-input" value="">
         </div>
         <div class="form-group">
             <button type="submit" class="btn-primary">Log In</button>
@@ -26,7 +26,7 @@
 {% if vuln_result and secure_result %}
 <div class="comparison-container">
     
-    <div class="system-col {{ 'border-danger' if vuln_result.success else 'border-neutral' }}">
+    <div class="system-col border-danger">
         <div class="col-header">
             <h2>Vulnerable Backend</h2>
             <span class="status-pill {{ 'pill-grey-dark' if vuln_result.success else 'pill-grey-light' }}">
@@ -49,11 +49,15 @@
                 </div>
                 <div class="stat">
                     <span class="stat-label">Error:</span>
-                    <span class="stat-value">{{ "Yes" if vuln_result.error else "None" }}</span>
+                    <span class="stat-value {{ 'text-danger' if vuln_result.error else '' }}">
+                        {{ "Runtime Error" if vuln_result.error else "None" }}
+                    </span>
                 </div>
             </div>
             {% if vuln_result.error %}
-                <div class="error-detail">{{ vuln_result.error }}</div>
+                <div class="error-alert">
+                    <strong>DB Exception:</strong> {{ vuln_result.error }}
+                </div>
             {% endif %}
         </div>
 
@@ -92,7 +96,7 @@
         </div>
     </div>
 
-    <div class="system-col {{ 'border-danger' if secure_result.success else 'border-success' }}">
+    <div class="system-col border-success">
         <div class="col-header">
             <h2>Secure Backend</h2>
             <span class="status-pill {{ 'pill-grey-dark' if secure_result.success else 'pill-grey-light' }}">
@@ -115,9 +119,16 @@
                 </div>
                 <div class="stat">
                     <span class="stat-label">Error:</span>
-                    <span class="stat-value">{{ "Yes" if secure_result.error else "None" }}</span>
+                    <span class="stat-value {{ 'text-danger' if secure_result.error else '' }}">
+                        {{ "Runtime Error" if secure_result.error else "None" }}
+                    </span>
                 </div>
             </div>
+            {% if secure_result.error %}
+                <div class="error-alert">
+                    <strong>DB Exception:</strong> {{ secure_result.error }}
+                </div>
+            {% endif %}
         </div>
 
         <div class="info-card">
