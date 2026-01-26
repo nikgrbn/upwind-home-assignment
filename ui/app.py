@@ -10,9 +10,11 @@ root_dir = os.path.dirname(current_dir)
 # Add task folders to sys.path so we can import them
 sys.path.append(os.path.join(root_dir, 'task1_phishing'))
 sys.path.append(os.path.join(root_dir, 'task2_sandbox'))
+sys.path.append(os.path.join(root_dir, 'task3_sqli'))
 
 from phishing_detector import PhishingDetector # type: ignore
 from sandbox_service import SandboxService     # type: ignore
+from auth_manager import auth_manager           # type: ignore
 sandbox_service = SandboxService()
 
 # Configure logging
@@ -69,6 +71,41 @@ def sandbox():
             result = future.result()
 
     return render_template('sandbox.html', result=result, filename=filename)
+
+@app.route('/sqli', methods=['GET', 'POST'])
+def sqli():
+    vuln_result = None
+    secure_result = None
+    username_input = ""
+    password_input = ""
+    
+    if request.method == 'POST':
+        username_input = request.form.get('username', '')
+        password_input = request.form.get('password', '')
+        
+        logger.info(f"Testing SQLi Payload: {username_input}")
+        
+        # Run against Vulnerable Backend
+        vuln_result = auth_manager.login(
+            username=username_input, 
+            password=password_input, 
+            mode="vulnerable"
+        )
+        
+        # Run against Secure Backend
+        secure_result = auth_manager.login(
+            username=username_input, 
+            password=password_input, 
+            mode="secure"
+        )
+        
+    return render_template(
+        'sqli.html', 
+        vuln_result=vuln_result, 
+        secure_result=secure_result,
+        username_input=username_input
+    )
+
 
 if __name__ == "__main__":
     logger.info(f"Starting Unified Security Dashboard...")
