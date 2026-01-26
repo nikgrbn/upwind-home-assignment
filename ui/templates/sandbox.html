@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tool-header">
+    <h1>Malware Sandbox</h1>
+    <p>Upload a Python script to execute it in an isolated Docker container and analyze its behavior.</p>
+</div>
+
+<div class="tool-panel">
+    <form method="POST" enctype="multipart/form-data" class="upload-form">
+        <div class="file-upload-wrapper">
+            <input type="file" name="file" id="file" class="file-input" required>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 15px;">Run Analysis</button>
+    </form>
+</div>
+
+{% if result %}
+<div class="result-panel {{ 'danger' if result.is_malicious else 'safe' }}">
+    <h3>Analysis Report: {{ result.filename }}</h3>
+    
+    <div class="verdict">
+        <strong>Verdict:</strong> 
+        {% if result.is_malicious %}
+            <span style="color: #d9534f;">☣️ MALICIOUS</span>
+        {% else %}
+            <span style="color: #5cb85c;">✅ BENIGN</span>
+        {% endif %}
+    </div>
+
+    <div class="score">
+        <strong>Threat Score:</strong> {{ result.score }} / 100
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 15px 0;">
+        <div class="card-small">
+            <strong>Filesystem Changes:</strong> 
+            {% if result.details %}
+                {{ result.details.fs_changes_count }}
+            {% else %}
+                N/A
+            {% endif %}
+        </div>
+        <div class="card-small">
+            <strong>Exit Code:</strong> 
+            {% if result.details %}
+                {{ result.details.exit_code }}
+            {% else %}
+                N/A
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="indicators">
+        <h4>Behavioral Indicators:</h4>
+        {% if result.indicators %}
+            <ul>
+                {% for indicator in result.indicators %}
+                    <li>{{ indicator }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No suspicious behavior detected.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
