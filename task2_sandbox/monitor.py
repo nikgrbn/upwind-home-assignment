@@ -1,6 +1,6 @@
 import logging
 from typing import Dict, List, Any
-import config as config
+import sandbox_config as sandbox_config
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +12,7 @@ class SandboxMonitor:
         self.indicators = []
         
         # Track category scores for capping
-        self.category_scores = {k: 0 for k in config.CAPS}
+        self.category_scores = {k: 0 for k in sandbox_config.CAPS}
 
 
     def analyze(self) -> Dict[str, Any]:
@@ -22,7 +22,7 @@ class SandboxMonitor:
         self._analyze_execution_state()
         self._analyze_logs_and_network()
 
-        is_malicious = self.score >= config.THRESHOLD
+        is_malicious = self.score >= sandbox_config.THRESHOLD
         
         return {
             "verdict": "Malicious" if is_malicious else "Benign",
@@ -38,8 +38,8 @@ class SandboxMonitor:
 
     def _add_points(self, category: str, points: int, reason: str):
         """Adds points respecting the Caps defined in config. (Same as in PhishingDetector)"""
-        if category in config.CAPS:
-            cap = config.CAPS[category]
+        if category in sandbox_config.CAPS:
+            cap = sandbox_config.CAPS[category]
             current = self.category_scores[category]
             remaining = cap - current
             
@@ -67,7 +67,7 @@ class SandboxMonitor:
         if len(created_files) > 5:
             self._add_points(
                 "FILESYSTEM",
-                config.WEIGHTS["FS_HIGH_VOLUME"],
+                sandbox_config.WEIGHTS["FS_HIGH_VOLUME"],
                 f"Mass file creation detected ({len(created_files)} files)"
             )
         
@@ -76,10 +76,10 @@ class SandboxMonitor:
             path = change.get("Path", "")
             
             # check for critical system paths
-            if any(path.startswith(crit) for crit in config.CRITICAL_PATHS):
+            if any(path.startswith(crit) for crit in sandbox_config.CRITICAL_PATHS):
                 self._add_points(
                     "FILESYSTEM",
-                    config.WEIGHTS["FS_CRITICAL_LOCATION"],
+                    sandbox_config.WEIGHTS["FS_CRITICAL_LOCATION"],
                     f"Modification in system directory: {path}"
                 )
             
@@ -87,10 +87,10 @@ class SandboxMonitor:
             # (pathlib suffix logic manually)
             if "." in path:
                 ext = "." + path.split(".")[-1]
-                if ext in config.SUSPICIOUS_EXTENSIONS:
+                if ext in sandbox_config.SUSPICIOUS_EXTENSIONS:
                      self._add_points(
                         "FILESYSTEM",
-                        config.WEIGHTS["FS_SUSPICIOUS_EXT"],
+                        sandbox_config.WEIGHTS["FS_SUSPICIOUS_EXT"],
                         f"Executable/Script created: {path}"
                     )
 
@@ -101,7 +101,7 @@ class SandboxMonitor:
         if self.raw_result.get("timed_out", False):
             self._add_points(
                 "EXECUTION",
-                config.WEIGHTS["EXEC_TIMEOUT"],
+                sandbox_config.WEIGHTS["EXEC_TIMEOUT"],
                 "Process timed out (Possible infinite loop or C2 beaconing)"
             )
         
@@ -110,7 +110,7 @@ class SandboxMonitor:
         if exit_code != 0 and exit_code != 124: # 124 is timeout
             self._add_points(
                 "EXECUTION",
-                config.WEIGHTS["EXEC_CRASH"],
+                sandbox_config.WEIGHTS["EXEC_CRASH"],
                 f"Process terminated with error code: {exit_code}"
             )
 
@@ -123,11 +123,11 @@ class SandboxMonitor:
         logs = self.raw_result.get("logs", "").lower()
         
         # Check for generic suspicious keywords
-        for keyword in config.SUSPICIOUS_KEYWORDS:
+        for keyword in sandbox_config.SUSPICIOUS_KEYWORDS:
             if keyword in logs:
                 # We determine context by checking if it looks like a network call
                 category = "NETWORK" if keyword in ["socket", "connect", "requests"] else "EXECUTION"
-                weight = config.WEIGHTS["NET_CONNECTION_ATTEMPT"] if category == "NETWORK" else config.WEIGHTS["LOG_KEYWORD"]
+                weight = sandbox_config.WEIGHTS["NET_CONNECTION_ATTEMPT"] if category == "NETWORK" else sandbox_config.WEIGHTS["LOG_KEYWORD"]
                 
                 self._add_points(
                     category,
