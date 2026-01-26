@@ -23,7 +23,12 @@
                    🎣 Phishing Detector
                 </a>
             </li>
-            
+            <li>
+                <a href="{{ url_for('sandbox') }}" 
+                   class="{{ 'active' if request.endpoint == 'sandbox' else '' }}">
+                   📦 Malware Sandbox
+                </a>
+            </li>
             </ul>
     </nav>
 

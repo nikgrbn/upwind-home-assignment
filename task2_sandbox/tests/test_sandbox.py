@@ -7,7 +7,7 @@ import logging
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from sandbox_service import SandboxService
-import config as config
+import sandbox_config as sandbox_config
 
 logging.basicConfig(level=logging.CRITICAL)
 
@@ -52,7 +52,7 @@ class TestSandboxIntegration(unittest.TestCase):
                         f"Missed Malware: {filename} (Score: {score}). Verdict: {verdict}"
                     )
                     # Check score exceeds threshold
-                    self.assertGreater(score, config.THRESHOLD, "Score did not exceed threshold")
+                    self.assertGreater(score, sandbox_config.THRESHOLD, "Score did not exceed threshold")
 
                 elif filename.startswith("good_"):
                     self.assertFalse(
