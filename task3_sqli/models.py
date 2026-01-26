@@ -18,6 +18,7 @@ class QueryLog:
     strategy: Literal["concat", "parameterized"]
     parameters: Optional[Any] = None  # None for concat, Tuple for parameterized
     rows_returned: int = 0
+    rows_modified: int = 0
     
     def to_dict(self):
         # Convert tuple params to list for JSON serialization if necessary
@@ -29,7 +30,8 @@ class QueryLog:
             "statement": self.statement,
             "strategy": self.strategy,
             "parameters": params,
-            "rows_returned": self.rows_returned
+            "rows_returned": self.rows_returned,
+            "rows_modified": self.rows_modified
         }
 
 @dataclass
