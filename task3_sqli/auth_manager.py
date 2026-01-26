@@ -1,9 +1,9 @@
 import logging
 from typing import Literal
 
-from .models import AuthResult
-from .vulnerable_backend import VulnerableAuthBackend
-from .secure_backend import SecureAuthBackend
+from models import AuthResult
+from vulnerable_backend import VulnerableAuthBackend
+from secure_backend import SecureAuthBackend
 
 logger = logging.getLogger(__name__)
 

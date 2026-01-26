@@ -3,8 +3,8 @@ import logging
 import sqlite3
 from typing import Optional
 
-from .database import get_db_connection
-from .models import AuthResult, User, QueryLog
+from database import get_db_connection
+from models import AuthResult, User, QueryLog
 
 logger = logging.getLogger(__name__)
 
