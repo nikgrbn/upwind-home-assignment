@@ -4,16 +4,14 @@ import logging
 import sqlite3
 from pathlib import Path
 from typing import Optional
+from sqli_config import DB_PATH, SEED_USERS
 
 logger = logging.getLogger(__name__)
 
-# Stable DB location anchored to this module directory
-DEFAULT_DB_PATH = Path(__file__).resolve().parent / "users.db"
 
-
-def get_db_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
+def get_db_connection() -> sqlite3.Connection:
     """Returns a sqlite3 connection with Row factory for name-based access."""
-    path = db_path or DEFAULT_DB_PATH
+    path = DB_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(str(path))
@@ -21,9 +19,9 @@ def get_db_connection(db_path: Optional[Path] = None) -> sqlite3.Connection:
     return conn
 
 
-def init_db(db_path: Optional[Path] = None) -> None:
+def init_db() -> None:
     """Creates table and seeds users if they don't exist."""
-    path = db_path or DEFAULT_DB_PATH
+    path = DB_PATH
 
     with get_db_connection(path) as conn:
         cur = conn.cursor()
@@ -40,19 +38,12 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 """
             )
 
-            # Seed Data (In reality password is hashed!!!)
-            seed_data = [
-                ("admin", "SuperSecretAdminPass", "admin"),
-                ("alice", "alice123", "user"),
-                ("bob", "bob123", "user"),
-            ]
-
             cur.executemany(
                 """
                 INSERT OR IGNORE INTO users (username, password, role)
                 VALUES (?, ?, ?)
                 """,
-                seed_data,
+                SEED_USERS,
             )
 
             conn.commit()
