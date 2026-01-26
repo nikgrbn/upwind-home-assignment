@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Upwind Security Assignment</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
 </head>
 <body>
 
@@ -14,19 +14,25 @@
             <li>
                 <a href="{{ url_for('home') }}" 
                    class="{{ 'active' if request.endpoint == 'home' else '' }}">
-                   🏠 Dashboard
+                   Dashboard
                 </a>
             </li>
             <li>
                 <a href="{{ url_for('phishing') }}" 
                    class="{{ 'active' if request.endpoint == 'phishing' else '' }}">
-                   🎣 Phishing Detector
+                   1. Phishing Detector
                 </a>
             </li>
             <li>
                 <a href="{{ url_for('sandbox') }}" 
                    class="{{ 'active' if request.endpoint == 'sandbox' else '' }}">
-                   📦 Malware Sandbox
+                   2. Malware Sandbox
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('sqli') }}" 
+                   class="{{ 'active' if request.endpoint == 'sqli' else '' }}">
+                   3. SQL Injection
                 </a>
             </li>
             </ul>

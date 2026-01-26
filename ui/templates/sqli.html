@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="tool-header">
+    <h1>SQL Injection Prevention</h1>
+    <p>Simultaneous attack simulation on Legacy (Vulnerable) vs. Modern (Secure) architectures.</p>
+</div>
+
+<div class="tool-panel">
+    <form method="POST" class="form-vertical">
+        <div class="form-group">
+            <label for="username">Username / Payload:</label>
+            <input type="text" name="username" id="username" class="text-input" 
+                   value="{{ username_input if username_input else 'admin\' OR \'1\'=\'1\' --' }}" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" name="password" id="password" class="text-input" value="">
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn-primary">Log In</button>
+        </div>
+    </form>
+</div>
+
+{% if vuln_result and secure_result %}
+<div class="comparison-container">
+    
+    <div class="system-col border-danger">
+        <div class="col-header">
+            <h2>Vulnerable Backend</h2>
+            <span class="status-pill {{ 'pill-grey-dark' if vuln_result.success else 'pill-grey-light' }}">
+                {{ "SUCCESS" if vuln_result.success else "FAILED" }}
+            </span>
+        </div>
+
+        <div class="info-card">
+            <div class="card-title">Authentication Result</div>
+            <div class="stat-stack">
+                <div class="stat">
+                    <span class="stat-label">Access:</span>
+                    <span class="stat-value">
+                        {{ "GRANTED" if vuln_result.success else "DENIED" }}
+                    </span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Latency:</span>
+                    <span class="stat-value">{{ vuln_result.duration_ms|round(2) }} ms</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Error:</span>
+                    <span class="stat-value {{ 'text-danger' if vuln_result.error else '' }}">
+                        {{ "Runtime Error" if vuln_result.error else "None" }}
+                    </span>
+                </div>
+            </div>
+            {% if vuln_result.error %}
+                <div class="error-alert">
+                    <strong>DB Exception:</strong> {{ vuln_result.error }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="info-card">
+            <div class="card-title">User Context</div>
+            {% if vuln_result.matched_user %}
+                <div class="user-block">
+                    <div class="kv-row">
+                        <span class="kv-key">Role:</span>
+                        <span class="kv-val">{{ vuln_result.matched_user.role|upper }}</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="kv-key">User:</span>
+                        <span class="kv-val">{{ vuln_result.matched_user.username }}</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="kv-key">ID:</span>
+                        <span class="kv-val">{{ vuln_result.matched_user.id }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">No active session.</div>
+            {% endif %}
+        </div>
+
+        <div class="info-card card-dark fill-height">
+            <div class="card-title title-light">Database Trace</div>
+            <div class="code-display">
+                <div class="code-label">EXECUTED QUERY (Concat):</div>
+                <code>{{ vuln_result.query_log.statement }}</code>
+            </div>
+            <div class="trace-metrics">
+                <span>Rows Returned: {{ vuln_result.query_log.rows_returned }}</span>
+                <span>Rows Modified: {{ vuln_result.query_log.rows_modified }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="system-col border-success">
+        <div class="col-header">
+            <h2>Secure Backend</h2>
+            <span class="status-pill {{ 'pill-grey-dark' if secure_result.success else 'pill-grey-light' }}">
+                {{ "SUCCESS" if secure_result.success else "FAILED" }}
+            </span>
+        </div>
+
+        <div class="info-card">
+            <div class="card-title">Authentication Result</div>
+            <div class="stat-stack">
+                <div class="stat">
+                    <span class="stat-label">Access:</span>
+                    <span class="stat-value">
+                        {{ "GRANTED" if secure_result.success else "DENIED" }}
+                    </span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Latency:</span>
+                    <span class="stat-value">{{ secure_result.duration_ms|round(2) }} ms</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Error:</span>
+                    <span class="stat-value {{ 'text-danger' if secure_result.error else '' }}">
+                        {{ "Runtime Error" if secure_result.error else "None" }}
+                    </span>
+                </div>
+            </div>
+            {% if secure_result.error %}
+                <div class="error-alert">
+                    <strong>DB Exception:</strong> {{ secure_result.error }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="info-card">
+            <div class="card-title">User Context</div>
+            {% if secure_result.matched_user %}
+                <div class="user-block">
+                    <div class="kv-row">
+                        <span class="kv-key">Role:</span>
+                        <span class="kv-val">{{ secure_result.matched_user.role|upper }}</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="kv-key">User:</span>
+                        <span class="kv-val">{{ secure_result.matched_user.username }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">Session blocked.</div>
+            {% endif %}
+        </div>
+
+        <div class="info-card card-dark fill-height">
+            <div class="card-title title-light">Database Trace</div>
+            <div class="code-display">
+                <div class="code-label">QUERY TEMPLATE (Parameterized):</div>
+                <code>{{ secure_result.query_log.statement }}</code>
+            </div>
+            <div class="params-display">
+                <div class="code-label">BOUND PARAMETERS:</div>
+                <code>{{ secure_result.query_log.parameters }}</code>
+            </div>
+            <div class="trace-metrics">
+                <span>Rows Returned: {{ secure_result.query_log.rows_returned }}</span>
+                <span>Rows Modified: {{ secure_result.query_log.rows_modified }}</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endif %}
+{% endblock %}
