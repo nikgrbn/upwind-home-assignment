@@ -5,7 +5,7 @@ from email.utils import parseaddr
 from urllib.parse import urlparse
 from difflib import SequenceMatcher
 from typing import Dict, List, Tuple
-import config
+import phishing_config as phishing_config
 
 class PhishingDetector:
     def __init__(self, raw_content: str):
@@ -18,7 +18,7 @@ class PhishingDetector:
         self.indicators = []
         
         # Track category scores for capping
-        self.category_scores = {k: 0 for k in config.CAPS}
+        self.category_scores = {k: 0 for k in phishing_config.CAPS}
     
 
     def analyze(self) -> Dict:
@@ -31,7 +31,7 @@ class PhishingDetector:
         self._check_headers()
         
         return {
-            "is_phishing": self.score >= config.THRESHOLD,
+            "is_phishing": self.score >= phishing_config.THRESHOLD,
             "score": self.score,
             "indicators": self.indicators
         }
@@ -51,8 +51,8 @@ class PhishingDetector:
 
     def _add_points(self, category: str, points: int, reason: str):
         """Adds points respecting the Caps defined in config."""
-        if category in config.CAPS:
-            cap = config.CAPS[category]
+        if category in phishing_config.CAPS:
+            cap = phishing_config.CAPS[category]
             current = self.category_scores[category]
             remaining = cap - current
             
@@ -69,11 +69,11 @@ class PhishingDetector:
 
     def _check_urgency(self, text: str):
         """Checks for urgent language keywords."""
-        for pattern in config.KEYWORDS:
+        for pattern in phishing_config.KEYWORDS:
             if re.search(pattern, text):
                 self._add_points(
                     "URGENT_LANGUAGE", 
-                    config.WEIGHTS["URGENT_LANGUAGE"], 
+                    phishing_config.WEIGHTS["URGENT_LANGUAGE"], 
                     f"Urgent language detected: '{pattern.replace(r'\\b', '')}'"
                 )
 
@@ -106,7 +106,7 @@ class PhishingDetector:
         # Check IP in URL
         try:
             ipaddress.ip_address(domain)
-            return (config.WEIGHTS["IP_IN_URL"], f"URL to IP address: {domain}")
+            return (phishing_config.WEIGHTS["IP_IN_URL"], f"URL to IP address: {domain}")
         except ValueError:
             # Not an IP -> continue
             pass 
@@ -115,8 +115,8 @@ class PhishingDetector:
         # (e.g. "evil.xyz" -> "xyz")
         if '.' in domain:
             tld = "." + domain.split('.')[-1]
-            if tld in config.SUSPICIOUS_TLDS:
-                return (config.WEIGHTS["SUSPICIOUS_TLD"], f"Suspicious TLD: {tld}")
+            if tld in phishing_config.SUSPICIOUS_TLDS:
+                return (phishing_config.WEIGHTS["SUSPICIOUS_TLD"], f"Suspicious TLD: {tld}")
 
         return (0, "")
 
@@ -134,7 +134,7 @@ class PhishingDetector:
         if (reply_to and from_addr) and (reply_to != from_addr):
             self._add_points(
                 "REPLY_TO_MISMATCH",
-                config.WEIGHTS["REPLY_TO_MISMATCH"],
+                phishing_config.WEIGHTS["REPLY_TO_MISMATCH"],
                 f"Reply-To ({reply_to}) mismatch with From ({from_addr})"
             )
 
@@ -142,7 +142,7 @@ class PhishingDetector:
         if "@" in from_addr:
             sender_domain = from_addr.split("@")[-1]
             
-            for brand, allowed_domains in config.TRUSTED_DOMAINS.items():
+            for brand, allowed_domains in phishing_config.TRUSTED_DOMAINS.items():
                 
                 # Contains brand name but doesn't end with trusted domain
                 if brand in sender_domain:
@@ -150,7 +150,7 @@ class PhishingDetector:
                     if not is_legit:
                          self._add_points(
                             "SPOOFED_SENDER",
-                            config.WEIGHTS["SPOOFED_SENDER"],
+                            phishing_config.WEIGHTS["SPOOFED_SENDER"],
                             f"Spoofing detected: {sender_domain} mimics {brand}"
                          )
                     continue # If we matched the brand name, don't check for typosquatting
@@ -161,9 +161,9 @@ class PhishingDetector:
                 similarity = SequenceMatcher(None, domain_root, brand).ratio()
                 
                 # If similarity exceeds threshold, flag it
-                if similarity > config.DOMAIN_SIMILARITY_THRESHOLD:
+                if similarity > phishing_config.DOMAIN_SIMILARITY_THRESHOLD:
                     self._add_points(
                         "SPOOFED_SENDER",
-                        config.WEIGHTS["SPOOFED_SENDER"],
+                        phishing_config.WEIGHTS["SPOOFED_SENDER"],
                         f"Typosquatting detected: {sender_domain} looks like {brand} ({similarity:.2f})"
                     )
