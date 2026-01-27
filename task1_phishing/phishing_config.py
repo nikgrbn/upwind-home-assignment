@@ -3,13 +3,15 @@ WEIGHTS = {
     "IP_IN_URL": 25,
     "SUSPICIOUS_TLD": 15,
     "SPOOFED_SENDER": 30,
-    "REPLY_TO_MISMATCH": 40
+    "REPLY_TO_MISMATCH": 30,
+    "URL_OBFUSCATION": 20    # For @ usage or Punycode (xn--)
 }
 
 # Max points allowed per category (to prevent one rule dominating)
 CAPS = {
     "URGENT_LANGUAGE": 20,
-    "URL_CHECKS": 50
+    "URL_CHECKS": 50,
+    "URL_OBFUSCATION": 20 
 }
 
 THRESHOLD = 40
@@ -19,7 +21,10 @@ DOMAIN_SIMILARITY_THRESHOLD = 0.8
 # Using regex strings for word boundaries
 KEYWORDS = [
     r"\burgent\b", r"\bverify\b", r"\baccount\b", 
-    r"\bsuspended\b", r"\bimmediately\b", r"action required"
+    r"\bsuspended\b", r"\bimmediately\b", r"action required",
+    r"\bupdate\b", r"\bpassword\b", r"\blogin\b",
+    r"\bwin\b", r"\bprize\b", r"\bfree\b", r"\bclick here\b",
+    r"\bchance\b", r"\blimited time\b", r"\bgiveaway\b", r"\bearn\b" 
 ]
 
 SUSPICIOUS_TLDS = {".xyz", ".top", ".zip", ".gq", ".work"}

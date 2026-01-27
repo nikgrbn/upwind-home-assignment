@@ -40,12 +40,8 @@ class PhishingDetector:
     def _combine_email_content(self) -> str:
         """Combines Subject and Payload into raw string."""
         subject = self.parsed_email.get("Subject", "")
-        
-        # Get payload simply. If it's multipart, this might be a list, 
-        # so we convert to string to be safe.
         payload = self.parsed_email.get_payload()
         body = str(payload)
-        
         return f"{subject} {body}".lower()
 
 
@@ -80,45 +76,69 @@ class PhishingDetector:
 
     def _check_urls(self, text: str):
         """Extracts URLs and analyzes them."""
-        tokens = text.split()
-        # Simple URL extraction based on prefixes
-        urls = [t.strip(".,;:\"'<>()[]") for t in tokens if t.startswith(("http", "www."))]
+        # split urls http/https or www. with regex
+        url_pattern = r'(?:https?://|www\.)\S+'
+        urls = re.findall(url_pattern, text)
         
         for url in urls:
+            # Clean trailing punctuation often captured by regex in natural text
+            url = url.strip(".,;:\"'<>()[]")
+            
             # Normalize URL
             if url.startswith("www."):
                 url = "http://" + url
                 
-            points, reason = self._analyze_single_url(url)
-            if points > 0:
-                self._add_points("URL_CHECKS", points, reason)
+            self._analyze_single_url(url)
 
 
-    def _analyze_single_url(self, url: str) -> Tuple[int, str]:
-        """Analyzes a single URL for IPs and suspicious TLDs."""
-        parsed = urlparse(url)
+    def _analyze_single_url(self, url: str):
+        """Analyzes a single URL for IPs, Obfuscation, and suspicious TLDs."""
+        try:
+            parsed = urlparse(url)
+        except Exception:
+            return # Skip malformed URLs
+
         domain = parsed.hostname
-        
-        # Skip if urlparse couldn't find a domain
         if not domain: 
-            return (0, "")
+            return
+
+        # @ in domain -> probably obfuscation
+        if '@' in parsed.netloc:
+             self._add_points(
+                "URL_OBFUSCATION", 
+                phishing_config.WEIGHTS["URL_OBFUSCATION"], 
+                f"URL Obfuscation detected (@ symbol in host): {url}"
+            )
+
+        # Punycode check (xn--)
+        if "xn--" in domain:
+            self._add_points(
+                "URL_OBFUSCATION", 
+                phishing_config.WEIGHTS["URL_OBFUSCATION"], 
+                f"Punycode/Homoglyph domain detected: {domain}"
+            )
 
         # Check IP in URL
         try:
             ipaddress.ip_address(domain)
-            return (phishing_config.WEIGHTS["IP_IN_URL"], f"URL to IP address: {domain}")
+            self._add_points(
+                "URL_CHECKS",
+                phishing_config.WEIGHTS["IP_IN_URL"], 
+                f"URL to IP address: {domain}"
+            )
+            return # If it's an IP, we don't check TLD
         except ValueError:
-            # Not an IP -> continue
             pass 
 
         # Check suspicious TLD
-        # (e.g. "evil.xyz" -> "xyz")
         if '.' in domain:
             tld = "." + domain.split('.')[-1]
             if tld in phishing_config.SUSPICIOUS_TLDS:
-                return (phishing_config.WEIGHTS["SUSPICIOUS_TLD"], f"Suspicious TLD: {tld}")
-
-        return (0, "")
+                self._add_points(
+                    "URL_CHECKS",
+                    phishing_config.WEIGHTS["SUSPICIOUS_TLD"], 
+                    f"Suspicious TLD: {tld}"
+                )
 
 
     def _check_headers(self):
