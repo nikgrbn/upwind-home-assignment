@@ -29,7 +29,8 @@ class PhishingDetector:
         self._check_urgency(full_text)
         self._check_urls(full_text)
         self._check_headers()
-        
+        self._check_brand_consistency(full_text)
+
         # Calculate Risk and Confidence
         risk, confidence = self._calculate_risk_assessment()
 
@@ -210,3 +211,24 @@ class PhishingDetector:
                         phishing_config.WEIGHTS["SPOOFED_SENDER"],
                         f"Typosquatting detected: {sender_domain} looks like {brand} ({similarity:.2f})"
                     )
+
+
+    def _check_brand_consistency(self, text: str):
+        """Checks if brand mentioned but NOT sent from a trusted domain"""
+        _, from_addr = parseaddr(self.parsed_email.get("From", ""))
+        sender_domain = from_addr.split("@")[-1].lower()
+
+        for brand, trusted_domains in phishing_config.TRUSTED_DOMAINS.items():
+            # If the email explicitly mentions the brand
+            if brand in text:
+                
+                # Check if the sender is authorized over trusted domains
+                is_authorized = any(sender_domain.endswith(trusted) for trusted in trusted_domains)
+                
+                if not is_authorized:
+                    self._add_points(
+                        "BRAND_CHECK",
+                        phishing_config.WEIGHTS["BRAND_MISMATCH"],
+                        f"Brand Mismatch: Content mentions '{brand}' but sender is '{sender_domain}'"
+                    )
+                    return # Stop to avoid double counting
