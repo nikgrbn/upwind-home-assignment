@@ -30,9 +30,14 @@ class PhishingDetector:
         self._check_urls(full_text)
         self._check_headers()
         
+        # Calculate Risk and Confidence
+        risk, confidence = self._calculate_risk_assessment()
+
         return {
             "is_phishing": self.score >= phishing_config.THRESHOLD,
             "score": self.score,
+            "risk_level": risk,
+            "confidence": confidence,
             "indicators": self.indicators
         }
 
@@ -43,6 +48,24 @@ class PhishingDetector:
         payload = self.parsed_email.get_payload()
         body = str(payload)
         return f"{subject} {body}".lower()
+
+
+    def _calculate_risk_assessment(self) -> Tuple[str, int]:
+        """Derives risk and confidence using config rules."""
+        # Determine Risk Level dynamically, default to "Low" if nothing matches
+        risk_label = phishing_config.RISK_MAPPING[-1]["label"]
+        for level in phishing_config.RISK_MAPPING:
+            required_score = level["threshold_multiplier"] * phishing_config.THRESHOLD
+            
+            if self.score >= required_score:
+                risk_label = level["label"]
+                break # Found the highest matching category
+        
+        # Determine Confidence % as distance from threshold
+        distance = abs(self.score - phishing_config.THRESHOLD)
+        confidence = (distance / phishing_config.THRESHOLD) * 100
+            
+        return risk_label, min(100, int(confidence))
 
 
     def _add_points(self, category: str, points: int, reason: str):

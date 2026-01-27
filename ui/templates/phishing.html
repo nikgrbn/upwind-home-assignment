@@ -20,14 +20,33 @@
     <div class="verdict">
         <strong>Verdict:</strong> 
         {% if result.is_phishing %}
-            <span style="color: #d9534f;"> LIKELY PHISHING</span>
+            <span style="color: #d9534f; font-size: 1em;"> LIKELY PHISHING</span>
         {% else %}
-            <span style="color: #5cb85c;"> LIKELY SAFE</span>
+            <span style="color: #5cb85c; font-size: 1em;"> LIKELY SAFE</span>
         {% endif %}
     </div>
 
-    <div class="score">
-        <strong>Risk Score:</strong> {{ result.score }} / 100
+    <div class="metrics-row" style="display: flex; gap: 30px; margin: 15px 0; padding: 10px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee;">
+        
+        <div class="metric">
+            <strong>Risk Level:</strong>
+            {% if result.risk_level == 'High' %}
+                <span style="color: #d9534f; font-weight: bold;">{{ result.risk_level }}</span>
+            {% elif result.risk_level == 'Medium' %}
+                <span style="color: #f0ad4e; font-weight: bold;">{{ result.risk_level }}</span>
+            {% else %}
+                <span style="color: #5cb85c; font-weight: bold;">{{ result.risk_level }}</span>
+            {% endif %}
+        </div>
+
+        <div class="metric">
+            <strong>Confidence:</strong> 
+            <span>{{ result.confidence }}%</span>
+        </div>
+
+        <div class="metric">
+            <strong>Raw Score:</strong> {{ result.score }}
+        </div>
     </div>
 
     <div class="indicators">
@@ -35,11 +54,11 @@
         {% if result.indicators %}
             <ul>
                 {% for indicator in result.indicators %}
-                    <li>{{ indicator }}</li>
+                    <li style="margin-bottom: 5px;">{{ indicator }}</li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p>No suspicious indicators found.</p>
+            <p style="color: #666; font-style: italic;">No suspicious indicators found.</p>
         {% endif %}
     </div>
 </div>

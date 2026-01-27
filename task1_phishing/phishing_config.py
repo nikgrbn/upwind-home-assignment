@@ -16,6 +16,14 @@ CAPS = {
 
 THRESHOLD = 40
 
+# Risk Levels defined relative to the THRESHOLD.
+# we asses by this rule: Score >= ratio * THRESHOLD
+RISK_MAPPING = [
+    {"label": "High",   "threshold_multiplier": 1.0}, 
+    {"label": "Medium", "threshold_multiplier": 0.5},
+    {"label": "Low",    "threshold_multiplier": 0.0}
+]
+
 DOMAIN_SIMILARITY_THRESHOLD = 0.8
 
 # Using regex strings for word boundaries
