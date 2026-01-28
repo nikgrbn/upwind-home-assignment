@@ -89,11 +89,13 @@ class PhishingDetector:
 
     def _check_urgency(self, text: str):
         """Checks for urgent language keywords."""
+        hits = 0
         for pattern in phishing_config.KEYWORDS:
             if re.search(pattern, text):
+                hits += 1
                 self._add_points(
                     "URGENT_LANGUAGE", 
-                    phishing_config.WEIGHTS["URGENT_LANGUAGE"], 
+                    phishing_config.WEIGHTS["URGENT_LANGUAGE"] * phishing_config.KEYWORDS_HIT_MULTIPLIER * hits, 
                     f"Urgent language detected: '{pattern.replace(r'\\b', '')}'"
                 )
 

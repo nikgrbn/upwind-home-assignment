@@ -1,22 +1,22 @@
 WEIGHTS = {
-    "URGENT_LANGUAGE": 10,
+    "URGENT_LANGUAGE": 15,
     "IP_IN_URL": 25,
     "SUSPICIOUS_TLD": 15,
     "SPOOFED_SENDER": 30,
     "REPLY_TO_MISMATCH": 30,
     "URL_OBFUSCATION": 20,    # For @ usage or Punycode (xn--)
-    "BRAND_MISMATCH": 30   # After Kaggle dataset
+    "BRAND_MISMATCH": 20,   # After Kaggle dataset
 }
 
 # Max points allowed per category (to prevent one rule dominating)
 CAPS = {
-    "URGENT_LANGUAGE": 30,
-    "URL_CHECKS": 50,
+    "URGENT_LANGUAGE": 50,
+    "URL_CHECKS": 60,
     "URL_OBFUSCATION": 20,
     "BRAND_CHECK": 50
 }
 
-THRESHOLD = 40
+THRESHOLD = 30
 
 # Risk Levels defined relative to the THRESHOLD.
 # we asses by this rule: Score >= ratio * THRESHOLD
@@ -32,10 +32,12 @@ DOMAIN_SIMILARITY_THRESHOLD = 0.8
 KEYWORDS = [
     r"\burgent\b", r"\bverify\b", r"\baccount\b", 
     r"\bsuspended\b", r"\bimmediately\b", r"action required",
-    r"\bupdate\b", r"\bpassword\b", r"\blogin\b",
-    r"\bwin\b", r"\bprize\b", r"\bfree\b", r"\bclick here\b",
-    r"\bchance\b", r"\blimited time\b", r"\bgiveaway\b", r"\bearn\b" 
+    r"\bupdate\b", r"\bpassword\b", r"\blogin\b", r"\bpayment\b",
+    r"\bwin\b", r"\bprize\b", r"\bfree\b", r"\bclick\b",
+    r"\bchance\b", r"\blimited time\b", r"\bgiveaway\b", r"\bearn\b",
+    r"\bquota\b", r"\bexceeded\b", r"\bcapacity\b", r"\bde-activat", r"\bvalidate\b"
 ]
+KEYWORDS_HIT_MULTIPLIER = 0.75  # Each keyword hit adds this multiplier to the base URGENT_LANGUAGE weight
 
 SUSPICIOUS_TLDS = {".xyz", ".top", ".zip", ".gq", ".work"}
 
