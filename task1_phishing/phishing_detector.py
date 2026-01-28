@@ -29,10 +29,16 @@ class PhishingDetector:
         self._check_urgency(full_text)
         self._check_urls(full_text)
         self._check_headers()
-        
+        self._check_brand_consistency(full_text)
+
+        # Calculate Risk and Confidence
+        risk, confidence = self._calculate_risk_assessment()
+
         return {
             "is_phishing": self.score >= phishing_config.THRESHOLD,
             "score": self.score,
+            "risk_level": risk,
+            "confidence": confidence,
             "indicators": self.indicators
         }
 
@@ -40,13 +46,27 @@ class PhishingDetector:
     def _combine_email_content(self) -> str:
         """Combines Subject and Payload into raw string."""
         subject = self.parsed_email.get("Subject", "")
-        
-        # Get payload simply. If it's multipart, this might be a list, 
-        # so we convert to string to be safe.
         payload = self.parsed_email.get_payload()
         body = str(payload)
-        
         return f"{subject} {body}".lower()
+
+
+    def _calculate_risk_assessment(self) -> Tuple[str, int]:
+        """Derives risk and confidence using config rules."""
+        # Determine Risk Level dynamically, default to "Low" if nothing matches
+        risk_label = phishing_config.RISK_MAPPING[-1]["label"]
+        for level in phishing_config.RISK_MAPPING:
+            required_score = level["threshold_multiplier"] * phishing_config.THRESHOLD
+            
+            if self.score >= required_score:
+                risk_label = level["label"]
+                break # Found the highest matching category
+        
+        # Determine Confidence % as distance from threshold
+        distance = abs(self.score - phishing_config.THRESHOLD)
+        confidence = (distance / phishing_config.THRESHOLD) * 100
+            
+        return risk_label, min(100, int(confidence))
 
 
     def _add_points(self, category: str, points: int, reason: str):
@@ -69,56 +89,82 @@ class PhishingDetector:
 
     def _check_urgency(self, text: str):
         """Checks for urgent language keywords."""
+        hits = 0
         for pattern in phishing_config.KEYWORDS:
             if re.search(pattern, text):
+                hits += 1
                 self._add_points(
                     "URGENT_LANGUAGE", 
-                    phishing_config.WEIGHTS["URGENT_LANGUAGE"], 
+                    phishing_config.WEIGHTS["URGENT_LANGUAGE"] * phishing_config.KEYWORDS_HIT_MULTIPLIER * hits, 
                     f"Urgent language detected: '{pattern.replace(r'\\b', '')}'"
                 )
 
 
     def _check_urls(self, text: str):
         """Extracts URLs and analyzes them."""
-        tokens = text.split()
-        # Simple URL extraction based on prefixes
-        urls = [t.strip(".,;:\"'<>()[]") for t in tokens if t.startswith(("http", "www."))]
+        # split urls http/https or www. with regex
+        url_pattern = r'(?:https?://|www\.)\S+'
+        urls = re.findall(url_pattern, text)
         
         for url in urls:
+            # Clean trailing punctuation often captured by regex in natural text
+            url = url.strip(".,;:\"'<>()[]")
+            
             # Normalize URL
             if url.startswith("www."):
                 url = "http://" + url
                 
-            points, reason = self._analyze_single_url(url)
-            if points > 0:
-                self._add_points("URL_CHECKS", points, reason)
+            self._analyze_single_url(url)
 
 
-    def _analyze_single_url(self, url: str) -> Tuple[int, str]:
-        """Analyzes a single URL for IPs and suspicious TLDs."""
-        parsed = urlparse(url)
+    def _analyze_single_url(self, url: str):
+        """Analyzes a single URL for IPs, Obfuscation, and suspicious TLDs."""
+        try:
+            parsed = urlparse(url)
+        except Exception:
+            return # Skip malformed URLs
+
         domain = parsed.hostname
-        
-        # Skip if urlparse couldn't find a domain
         if not domain: 
-            return (0, "")
+            return
+
+        # @ in domain -> probably obfuscation
+        if '@' in parsed.netloc:
+             self._add_points(
+                "URL_OBFUSCATION", 
+                phishing_config.WEIGHTS["URL_OBFUSCATION"], 
+                f"URL Obfuscation detected (@ symbol in host): {url}"
+            )
+
+        # Punycode check (xn--)
+        if "xn--" in domain:
+            self._add_points(
+                "URL_OBFUSCATION", 
+                phishing_config.WEIGHTS["URL_OBFUSCATION"], 
+                f"Punycode/Homoglyph domain detected: {domain}"
+            )
 
         # Check IP in URL
         try:
             ipaddress.ip_address(domain)
-            return (phishing_config.WEIGHTS["IP_IN_URL"], f"URL to IP address: {domain}")
+            self._add_points(
+                "URL_CHECKS",
+                phishing_config.WEIGHTS["IP_IN_URL"], 
+                f"URL to IP address: {domain}"
+            )
+            return # If it's an IP, we don't check TLD
         except ValueError:
-            # Not an IP -> continue
             pass 
 
         # Check suspicious TLD
-        # (e.g. "evil.xyz" -> "xyz")
         if '.' in domain:
             tld = "." + domain.split('.')[-1]
             if tld in phishing_config.SUSPICIOUS_TLDS:
-                return (phishing_config.WEIGHTS["SUSPICIOUS_TLD"], f"Suspicious TLD: {tld}")
-
-        return (0, "")
+                self._add_points(
+                    "URL_CHECKS",
+                    phishing_config.WEIGHTS["SUSPICIOUS_TLD"], 
+                    f"Suspicious TLD: {tld}"
+                )
 
 
     def _check_headers(self):
@@ -167,3 +213,24 @@ class PhishingDetector:
                         phishing_config.WEIGHTS["SPOOFED_SENDER"],
                         f"Typosquatting detected: {sender_domain} looks like {brand} ({similarity:.2f})"
                     )
+
+
+    def _check_brand_consistency(self, text: str):
+        """Checks if brand mentioned but NOT sent from a trusted domain"""
+        _, from_addr = parseaddr(self.parsed_email.get("From", ""))
+        sender_domain = from_addr.split("@")[-1].lower()
+
+        for brand, trusted_domains in phishing_config.TRUSTED_DOMAINS.items():
+            # If the email explicitly mentions the brand
+            if brand in text:
+                
+                # Check if the sender is authorized over trusted domains
+                is_authorized = any(sender_domain.endswith(trusted) for trusted in trusted_domains)
+                
+                if not is_authorized:
+                    self._add_points(
+                        "BRAND_CHECK",
+                        phishing_config.WEIGHTS["BRAND_MISMATCH"],
+                        f"Brand Mismatch: Content mentions '{brand}' but sender is '{sender_domain}'"
+                    )
+                    return # Stop to avoid double counting
