@@ -7,7 +7,7 @@ import time
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from phishing_detector import PhishingDetector
 
-# --- CONFIGURATION ---
+# https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset?select=phishing_email.csv
 DATASET_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '../data/nazario_enron_merged.csv'))  # Update path
 OUTPUT_FN_CSV = "false_negatives.csv"
 
