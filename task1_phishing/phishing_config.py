@@ -37,14 +37,21 @@ KEYWORDS = [
     r"\bchance\b", r"\blimited time\b", r"\bgiveaway\b", r"\bearn\b",
     r"\bquota\b", r"\bexceeded\b", r"\bcapacity\b", r"\bde-activat", r"\bvalidate\b"
 ]
-KEYWORDS_HIT_MULTIPLIER = 0.75  # Each keyword hit adds this multiplier to the base URGENT_LANGUAGE weight
+# Each keyword hit adds this multiplier to the base URGENT_LANGUAGE weight
+KEYWORDS_HIT_MULTIPLIER = 0.75
 
 SUSPICIOUS_TLDS = {".xyz", ".top", ".zip", ".gq", ".work"}
 
 # Allowed domains for specific brands
 TRUSTED_DOMAINS = {
-    # First and Only
+    # The first - the best :)
     "upwind": {"upwind.io"},
+
+    "google": {
+        "google.com", "gmail.com", "googlemail.com",
+        "accounts.google.com", "googleusercontent.com"
+    },
+    "youtube": {"youtube.com", "youtu.be"},
 
     # Payments
     "paypal": {
@@ -53,13 +60,6 @@ TRUSTED_DOMAINS = {
     },
     "stripe": {"stripe.com"},
     "wise": {"wise.com"},
-
-    # Google / Alphabet
-    "google": {
-        "google.com", "gmail.com", "googlemail.com",
-        "accounts.google.com", "googleusercontent.com"
-    },
-    "youtube": {"youtube.com", "youtu.be"},
 
     # Microsoft
     "microsoft": {

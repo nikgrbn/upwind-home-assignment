@@ -53,14 +53,15 @@ class DockerSandbox:
         # Inject file into isolated /sandbox directory
         self._copy_to_container(file_content, safe_filename)
         
-        # Linux 'timeout' command captures stdout/stderr immediately and handles the kill signals.
+        # Linux 'timeout' captures stdout/stderr immediately and handles the kill signals.
         # list of strings as command to avoid command injection.
         cmd = ["timeout", f"{self.timeout}s", "python", "-u", f"/sandbox/{safe_filename}"]
         exit_code, output = self.container.exec_run(cmd)
         
         # Return logs and filesystem changes
         changes = self.container.diff() or []
-        changes = [c for c in changes if c.get("Path", "").startswith("/sandbox")] # Filter to only /sandbox changes
+        # Filter to only /sandbox changes
+        changes = [c for c in changes if c.get("Path", "").startswith("/sandbox")] 
         return {
             # Decode with replacement for non-UTF8
             "logs": output.decode("utf-8", errors="replace") if isinstance(output, (bytes, bytearray)) else str(output),

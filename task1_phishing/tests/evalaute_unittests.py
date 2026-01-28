@@ -44,12 +44,14 @@ class TestPhishingDetector(unittest.TestCase):
                 if filename.startswith("bad_"):
                     self.assertTrue(
                         is_phishing, 
-                        f"Missed Phishing: {filename} (Score: {score}). Expected >= 40."
+                        f"Missed Phishing: {filename} "
+                        f"(Score: {score})"
                     )
                 elif filename.startswith("good_"):
                     self.assertFalse(
                         is_phishing, 
-                        f"False Positive: {filename} (Score: {score}). Expected < 40."
+                        f"False Positive: {filename}  "
+                        f"(Score: {score})"
                     )
 
 if __name__ == '__main__':

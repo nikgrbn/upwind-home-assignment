@@ -25,19 +25,15 @@ def read_file_bytes(path: str) -> bytes:
 
 def print_text_report(result: Dict[str, Any]) -> None:
     """
-    Same logic as in phishing print_text_report, adapted for Sandbox fields.
+    Same logic as in phishing print_text_report
     """
     verdict = result.get("verdict", "UNKNOWN")
     score = result.get("score", 0)
     indicators = result.get("indicators", [])
 
-    print("========================================")
-    print(" SANDBOX SCAN REPORT")
-    print("========================================")
     print(f" File:    {result.get('filename')}")
     print(f" Verdict: {verdict}")
     print(f" Score:   {score}/100")
-    print("----------------------------------------")
 
     if indicators:
         print(" Indicators:")
@@ -49,10 +45,8 @@ def print_text_report(result: Dict[str, Any]) -> None:
     # Print details if available
     details = result.get("details", {})
     if details:
-        print("----------------------------------------")
         print(f" FS Changes: {details.get('fs_changes_count', 0)}")
         print(f" Exit Code:  {details.get('exit_code', 'N/A')}")
-    print("========================================")
 
 def main() -> int:
     args = parse_args()
@@ -64,8 +58,7 @@ def main() -> int:
     # Initialize Service
     service = SandboxService()
 
-    # Run Scan (We wait for the result here because it's CLI)
-    # Since CLI is synchronous by nature, we get the result immediately
+    # Scan File
     future = service.scan_file_async(filename, content)
     result = future.result()
 

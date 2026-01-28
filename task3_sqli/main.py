@@ -10,40 +10,35 @@ from models import AuthResult
 logging.basicConfig(level=logging.ERROR)
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="SQL Injection Vulnerability Tester")
+    p = argparse.ArgumentParser()
     
     # Inputs for login
-    p.add_argument("username", help="The username input (or SQL payload)")
-    p.add_argument("password", help="The password input")
+    p.add_argument("username")
+    p.add_argument("password")
     
     # Choosing the architecture
-    p.add_argument("--mode", choices=("vulnerable", "secure"), default="vulnerable",
-                   help="Which backend implementation to use (default: vulnerable)")
+    p.add_argument("--mode", choices=("vulnerable", "secure"), 
+                   default="vulnerable")
     
-    p.add_argument("--format", choices=("text", "json"), default="text",
-                   help="Output format (default: text)")
+    p.add_argument("--format", choices=("text", "json"), 
+                   default="text")
     return p.parse_args()
 
 def print_text_report(result: AuthResult, mode: str) -> None:
     verdict = "LOGIN SUCCESS" if result.success else "LOGIN FAILED"
     user_role = result.matched_user.role if result.matched_user else "N/A"
     
-    print("========================================")
-    print(" SQL INJECTION AUDIT REPORT")
-    print("========================================")
     print(f" Mode:         {mode.upper()}")
     print(f" Input User:   {result.input_username}")
     print(f" Verdict:      {verdict}")
     print(f" User Role:    {user_role}")
     print(f" Duration:     {result.duration_ms:.2f}ms")
-    print("----------------------------------------")
 
     if result.query_log:
         q = result.query_log
         print(" [OBSERVABILITY TRACE]")
         print(f" Strategy:     {q.strategy}")
         print(f" Blast Radius: {q.rows_returned} rows returned / {q.rows_modified} modified")
-        print("-" * 40)
         
         # Highlight the difference clearly
         if q.strategy == "concat":
@@ -55,10 +50,8 @@ def print_text_report(result: AuthResult, mode: str) -> None:
             print(f" PARAMS: {q.parameters}")
             
     if result.error:
-        print("----------------------------------------")
         print(f" ERROR: {result.error}")
-        
-    print("========================================")
+    
 
 def main() -> int:
     args = parse_args()

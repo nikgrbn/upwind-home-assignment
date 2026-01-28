@@ -1,4 +1,4 @@
-THRESHOLD = 60  # Score needed to mark as "Malicious"
+THRESHOLD = 60
 
 CAPS = {
     "FILESYSTEM": 50,   

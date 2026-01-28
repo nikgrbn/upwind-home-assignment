@@ -3,7 +3,7 @@ import sys
 import os
 import logging
 
-# Get the absolute path to the 'Upwind' root folder
+# Get the absolute path to the root folder
 current_dir = os.path.dirname(os.path.abspath(__file__))
 root_dir = os.path.dirname(current_dir)
 
@@ -37,18 +37,20 @@ def phishing():
     
     if request.method == 'POST':
         email_text = request.form.get('email_text', '')
-        logger.info(f"Received email for scanning. Length: {len(email_text)} chars")
+        logger.info(f"Received email: {len(email_text)} chars")
         if email_text:
             detector = PhishingDetector(email_text)
             result = detector.analyze()
         
-    return render_template('phishing.html', result=result, email_text=email_text)
+    return render_template('phishing.html', 
+                           result=result, 
+                           email_text=email_text)
 
 @app.route('/phishing/api', methods=['POST'])
 def phishing_api():
     data = request.get_json(silent=True) or {}
 
-    logger.info(f"[API] Received email for scanning. Length: {len(data)} chars")
+    logger.info(f"[API] Received email: {len(data)} chars")
 
     if not data or 'raw_content' not in data:
         return jsonify({"error": "No email content provided"}), 400
@@ -99,14 +101,12 @@ def sqli():
         password_input = request.form.get('password', '')
         
         logger.info(f"Testing SQLi Payload: {username_input}")
-        
         # Run against Vulnerable Backend
         vuln_result = auth_manager.login(
             username=username_input, 
             password=password_input, 
             mode="vulnerable"
         )
-        
         # Run against Secure Backend
         secure_result = auth_manager.login(
             username=username_input, 

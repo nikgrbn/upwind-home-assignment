@@ -10,16 +10,19 @@ logger = logging.getLogger(__name__)
 class SandboxService:
     def __init__(self, max_workers: int = 4):
         # Create a thread pool
-        self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=max_workers)
+        self.executor = concurrent.futures.ThreadPoolExecutor(
+            max_workers=max_workers)
 
 
     def scan_file_async(self, filename: str, content: bytes):
         """Non-blocking call that returns a Future object."""
         logger.info(f"Queueing analysis for: {filename}")
-        return self.executor.submit(self._run_analysis_pipeline, filename, content)
+        return self.executor.submit(self._run_analysis_pipeline,
+                                     filename, content)
 
 
-    def _run_analysis_pipeline(self, filename: str, content: bytes) -> Dict[str, Any]:
+    def _run_analysis_pipeline(self, filename: str, 
+                               content: bytes) -> Dict[str, Any]:
         """
         Worker thread logic:
         Start Docker -> Execute Malware -> Analyze Results

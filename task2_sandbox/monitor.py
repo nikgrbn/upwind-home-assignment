@@ -118,7 +118,7 @@ class SandboxMonitor:
     def _analyze_logs_and_network(self):
         """
         Scans stdout/stderr for keywords and network indicators.
-        Since we don't have a PCAP analyzer yet, we infer network from logs.
+        In reality some PCAP tool had to be used, but we infer network from logs.
         """
         logs = self.raw_result.get("logs", "").lower()
         
