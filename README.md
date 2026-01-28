@@ -110,3 +110,60 @@ Upwind
       └─ sqli.html
 
 ```
+```
+Upwind
+├─ README.md
+├─ requirements.txt
+├─ task1_phishing
+│  ├─ data
+│  │  └─ nazario_enron_merged.csv
+│  ├─ main.py
+│  ├─ phishing_config.py
+│  ├─ phishing_detector.py
+│  └─ tests
+│     ├─ evalaute_unittests.py
+│     ├─ evaluate_dataset.py
+│     └─ samples
+│        ├─ bad_email_1.txt
+│        ├─ bad_email_2.txt
+│        ├─ bad_email_3.txt
+│        ├─ bad_email_4.txt
+│        ├─ good_email_1.txt
+│        ├─ good_email_2.txt
+│        ├─ good_email_3.txt
+│        └─ good_email_4.txt
+├─ task2_sandbox
+│  ├─ docker_driver.py
+│  ├─ main.py
+│  ├─ monitor.py
+│  ├─ sandbox_config.py
+│  ├─ sandbox_service.py
+│  └─ tests
+│     ├─ samples
+│     │  ├─ bad_cryptominer.py
+│     │  ├─ bad_sim.py
+│     │  ├─ good_logger.py
+│     │  └─ good_network_tool.py
+│     └─ test_sandbox.py
+├─ task3_sqli
+│  ├─ auth_manager.py
+│  ├─ database.py
+│  ├─ main.py
+│  ├─ models.py
+│  ├─ secure_backend.py
+│  ├─ sqli_config.py
+│  ├─ tests
+│  │  └─ test_sqli.py
+│  └─ vulnerable_backend.py
+└─ ui
+   ├─ app.py
+   ├─ static
+   │  └─ style.css
+   └─ templates
+      ├─ base.html
+      ├─ index.html
+      ├─ phishing.html
+      ├─ sandbox.html
+      └─ sqli.html
+
+```

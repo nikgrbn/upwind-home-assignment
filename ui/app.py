@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 import sys
 import os
 import logging
@@ -43,6 +43,21 @@ def phishing():
             result = detector.analyze()
         
     return render_template('phishing.html', result=result, email_text=email_text)
+
+@app.route('/phishing/api', methods=['POST'])
+def phishing_api():
+    data = request.get_json(silent=True) or {}
+
+    logger.info(f"[API] Received email for scanning. Length: {len(data)} chars")
+
+    if not data or 'raw_content' not in data:
+        return jsonify({"error": "No email content provided"}), 400
+
+    detector = PhishingDetector(data['raw_content'])
+    result = detector.analyze()
+    
+    # Return pure JSON for the Add-on to render
+    return jsonify(result)
 
 @app.route('/sandbox', methods=['GET', 'POST'])
 def sandbox():
