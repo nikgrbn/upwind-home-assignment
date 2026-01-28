@@ -1,6 +1,6 @@
-# Upwind Home Assignment
+# Security Mini Kit
 
-Unified repository implementing **three security assignments**:
+Unified repository implementing **three security tools**:
 
 1. Email phishing detector
 2. Malware analysis sandbox (Docker-based)
